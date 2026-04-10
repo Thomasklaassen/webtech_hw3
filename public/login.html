@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <link rel="stylesheet" href="style.css">
+        <meta charset="UTF-8">
+        <title>La Liga - Login</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link rel="icon" type="image/x-icon" href="favicon.ico">
+    </head> 
+    <body id="top">
+        <header class="header">
+            <a href="index.html" class="header__logo-link"><img class="header__logo" src="favicon.png" alt="Logo"></a>
+            <nav class="nav">
+                <a class="nav__link" href="index.html">Home</a>
+                <a class="nav__link" href="league.html">League Info</a>
+                <a class="nav__link" href="players.html">Players</a>
+                <a class="nav__link" href="football.html">Football</a>
+                <a class="nav__link" href="results.html">Results</a>
+                <a class="nav__link nav__link--active" href="login.html">Login</a>
+            </nav>
+        </header>
+
+        <main class="main">
+            <div class="container" style="display: flex; gap: 40px; flex-wrap: wrap;">
+                
+                <section class="card" style="flex: 1; min-width: 300px;">
+                    <h2 class="section-title">Login</h2>
+                    <form id="loginForm" action="/api/login" method="POST">
+                        <div style="margin-bottom: 15px;">
+                            <label>Email:</label><br>
+                            <input type="email" name="email" required style="width: 100%; padding: 8px;">
+                        </div>
+                        <div style="margin-bottom: 15px;">
+                            <label>Password:</label><br>
+                            <input type="password" name="password" required style="width: 100%; padding: 8px;">
+                        </div>
+                        <button type="submit" class="button">Log In</button>
+                    </form>
+                </section>
+
+                <section class="card" style="flex: 1; min-width: 300px;">
+                    <h2 class="section-title">Register</h2>
+                    <form id="registerForm" action="/api/register" method="POST">
+                        <div style="margin-bottom: 15px;">
+                            <label>First Name:</label><br>
+                            <input type="text" name="firstName" required style="width: 100%; padding: 8px;">
+                        </div>
+                        <div style="margin-bottom: 15px;">
+                            <label>Last Name:</label><br>
+                            <input type="text" name="lastName" required style="width: 100%; padding: 8px;">
+                        </div>
+                        <div style="margin-bottom: 15px;">
+                            <label>Email (Username):</label><br>
+                            <input type="email" name="email" required style="width: 100%; padding: 8px;">
+                        </div>
+                        <div style="margin-bottom: 15px;">
+                            <label>Password:</label><br>
+                            <input type="password" name="password" required style="width: 100%; padding: 8px;">
+                        </div>
+                        <div style="margin-bottom: 15px;">
+                            <label>Repeat Password:</label><br>
+                            <input type="password" name="passwordConfirm" required style="width: 100%; padding: 8px;">
+                        </div>
+                        
+                        <div style="margin-bottom: 15px;">
+                            <label>Favorite Team:</label><br>
+                            <select name="favoriteTeam" required style="width: 100%; padding: 8px;">
+                                <option value="Real Madrid">Real Madrid</option>
+                                <option value="FC Barcelona">FC Barcelona</option>
+                                <option value="Atletico Madrid">Atletico Madrid</option>
+                                <option value="Sevilla">Sevilla</option>
+                                <option value="Valencia">Valencia</option>
+                                <option value="Villarreal">Villarreal</option>
+                                <option value="Real Betis">Real Betis</option>
+                                <option value="Real Sociedad">Real Sociedad</option>
+                                <option value="Athletic Bilbao">Athletic Bilbao</option>
+                                <option value="Celta Vigo">Celta Vigo</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="button">Register</button>
+                    </form>
+                </section>
+
+            </div>
+        </main>
+        
+        <a href="#top" class="back-to-top" aria-label="Go to top"> &#8593; </a>
+        
+        <footer class="footer" id="mainFooter">
+            <div class="footer__container" id="footerContainer">
+                <p class="footer__text">&copy; 2026 All rights reserved to La Liga.</p>
+                <p class="footer__text">For official league news, visit <a class="footer__link" href="https://www.laliga.com" target="_blank" rel="noopener noreferrer">La Liga's Official Website</a></p>
+            </div>
+        </footer>
+        
+        <script src="script.js"></script>
+    </body>
+</html>

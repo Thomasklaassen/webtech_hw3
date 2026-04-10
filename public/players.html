@@ -4,8 +4,8 @@
         <link rel="stylesheet" href="style.css">
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>Real Madrid - Players</title>
-        <meta name="description" content="Overview of the current Real Madrid squad, including goalkeepers, defenders, and forwards for the 2025/2026 season.">
+        <title>La Liga - Players</title>
+        <meta name="description" content="Overview of the current players in La Liga for the 2025/2026 season.">
         <link rel="icon" type="image/x-icon" href="favicon.ico">
     </head> 
     <body id="top">
@@ -15,23 +15,17 @@
             </a>
             <nav class="nav">
                 <a class="nav__link" href="index.html">Home</a>
-                <a class="nav__link" href="history.html">History</a>
+                <a class="nav__link" href="league.html">League Info</a>
                 <a class="nav__link nav__link--active" href="players.html">Players</a>
                 <a class="nav__link" href="football.html">Football</a>
                 <a class="nav__link" href="results.html">Results</a>
+                <a class="nav__link" href="login.html">Login</a>
             </nav>
         </header>
 
         <main class="main">
             <div class="container">
-                <h1 class="page-title">Current Players 2025/2026</h1>
-
-                <section class="card" id="uploadSection">
-                    <h2 class="section-title">Load Player Data</h2>
-                    <p class="section-subtitle">Please select the 'players.json' file.</p>
-                    
-                    <input type="file" id="jsonFileInput" accept=".json" class="file-input">
-                </section>
+                <h1 class="page-title">La Liga Players 2025/2026</h1>
 
                 <div id="playersContainer" class="players-container hidden"></div>
 
@@ -41,25 +35,8 @@
 
         <footer class="footer" id="mainFooter">
             <div class="footer__container" id="footerContainer">
-                <div class="style-controls" id="styleControls">
-                    <p class="style-controls__title">Page Styling Options</p>
-                    
-                    <label for="elementSelect" class="style-controls__label">Select Element:</label>
-                    <select id="elementSelect" class="style-controls__select">
-                        <option value="">Choose Element</option>
-                    </select>
-
-                    <label for="styleSelect" class="style-controls__label">Modify Appearance:</label>
-                    <select id="styleSelect" class="style-controls__select">
-                        <option value="">Choose Style</option>
-                        <option value="color-red">Text Color: Red</option>
-                        <option value="color-blue">Text Color: Real Madrid Blue</option>
-                        <option value="size-large">Font Size: Large</option>
-                        <option value="size-small">Font Size: Small</option>
-                    </select>
-                </div>
-                <p class="footer__text">&copy; 2026 All rights reserved to Real Madrid C.F.</p>
-                <p class="footer__text">For official league news, visit <a class="footer__link" href="https://www.realmadrid.com" target="_blank" rel="noopener noreferrer">Real Madrid's Official Website</a></p>
+                <p class="footer__text">&copy; 2026 All rights reserved to La Liga.</p>
+                <p class="footer__text">For official league news, visit <a class="footer__link" href="https://www.laliga.com" target="_blank" rel="noopener noreferrer">La Liga's Official Website</a></p>
             </div>
         </footer>
 

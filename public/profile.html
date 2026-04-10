@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <link rel="stylesheet" href="style.css">
+        <meta charset="UTF-8">
+        <title>La Liga - Profile</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    </head> 
+    <body id="top">
+        <header class="header">
+            <a href="index.html" class="header__logo-link"><img class="header__logo" src="favicon.png" alt="Logo"></a>
+            <nav class="nav">
+                <a class="nav__link" href="index.html">Home</a>
+                <a class="nav__link" href="league.html">League Info</a>
+                <a class="nav__link" href="players.html">Players</a>
+                <a class="nav__link" href="football.html">Football</a>
+                <a class="nav__link" href="results.html">Results</a>
+            </nav>
+        </header>
+
+        <main class="main">
+            <div class="container">
+                <section class="card" style="max-width: 600px; margin: 0 auto;">
+                    <h2 class="section-title">Edit Your Profile</h2>
+                    
+                    <form id="profileForm" action="/api/profile" method="POST">
+                        <div style="margin-bottom: 15px;">
+                            <label>First Name:</label><br>
+                            <input type="text" id="profFirstName" name="firstName" required style="width: 100%; padding: 8px;">
+                        </div>
+                        <div style="margin-bottom: 15px;">
+                            <label>Last Name:</label><br>
+                            <input type="text" id="profLastName" name="lastName" required style="width: 100%; padding: 8px;">
+                        </div>
+                        <div style="margin-bottom: 15px;">
+                            <label>Email:</label><br>
+                            <input type="email" id="profEmail" name="email" readonly style="width: 100%; padding: 8px; background-color: #eee;">
+                        </div>
+                        <div style="margin-bottom: 15px;">
+                            <label>Favorite Team:</label><br>
+                            <select id="profTeam" name="favoriteTeam" style="width: 100%; padding: 8px;">
+                                <option value="Real Madrid">Real Madrid</option>
+                                <option value="FC Barcelona">FC Barcelona</option>
+                                <option value="Atletico Madrid">Atletico Madrid</option>
+                                <option value="Sevilla">Sevilla</option>
+                                <option value="Valencia">Valencia</option>
+                                <option value="Villarreal">Villarreal</option>
+                                <option value="Real Betis">Real Betis</option>
+                                <option value="Real Sociedad">Real Sociedad</option>
+                                <option value="Athletic Bilbao">Athletic Bilbao</option>
+                                <option value="Celta Vigo">Celta Vigo</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="button">Save Changes</button>
+                    </form>
+                </section>
+            </div>
+        </main>
+        
+        <script src="script.js"></script>
+        
+        <script>
+            // Vul het formulier automatisch in zodra de pagina laadt
+            document.addEventListener('DOMContentLoaded', function() {
+                fetch('/api/user')
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.loggedIn) {
+                            // Vul de huidige gegevens in de input velden
+                            document.getElementById('profFirstName').value = data.user.firstName;
+                            document.getElementById('profLastName').value = data.user.lastName;
+                            document.getElementById('profEmail').value = data.user.email;
+                            document.getElementById('profTeam').value = data.user.favoriteTeam;
+                        } else {
+                            // Stuur bezoeker naar login pagina als ze niet ingelogd zijn
+                            window.location.href = '/login.html'; 
+                        }
+                    });
+            });
+        </script>
+    </body>
+</html>

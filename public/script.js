@@ -1,74 +1,164 @@
-document.addEventListener('DOMContentLoaded', function() {
-    
-    maakStylingMenus();
-    maakEventPropagationAan();
+/**
+ * Bestandsnaam: script.js
+ * Doel: Bevat globale frontend logica, sessie-controle, UI-updates voor ingelogde gebruikers,
+ * en het inladen van het La Liga leaderboard.
+ */
 
+// ES6 Class voor de Gebruiker
+class User {
+    constructor(firstName, lastName, email, role, favoriteTeam) {
+        this.firstName = firstName;
+        this.lastName = lastName;
+        this.email = email;
+        this.role = role;
+        this.favoriteTeam = favoriteTeam;
+    }
+}
+
+// Start alle functies zodra de HTML volledig is geladen
+document.addEventListener('DOMContentLoaded', function() {
+    maakEventPropagationAan();
+    checkLoginStatus(); 
+    loadLeaderboard();
 });
 
-function maakStylingMenus() {
-    let elementSelect = document.getElementById('elementSelect');
-    let styleSelect = document.getElementById('styleSelect');
+// Controleert via de API of de bezoeker is ingelogd en past de navigatie aan
+function checkLoginStatus() {
+    fetch('/api/user')
+        .then(response => response.json())
+        .then(data => {
+            if (data.loggedIn) {
+                // Maak een echt User object aan met de ES6 class
+                let currentUser = new User(
+                    data.user.firstName, 
+                    data.user.lastName, 
+                    data.user.email, 
+                    data.user.role, 
+                    data.user.favoriteTeam
+                );
 
-    if (!elementSelect || !styleSelect) {
-        return; 
-    }
+                let nav = document.querySelector('.nav');
+                let header = document.querySelector('.header');
 
-    let tagsOmTeZoeken = ['body', 'article', 'section', 'h1', 'p'];
+                // Verwijder de standaard "Login" link
+                let loginLink = document.querySelector('a[href="login.html"]');
+                if (loginLink) loginLink.remove();
 
-    for (let i = 0; i < tagsOmTeZoeken.length; i++) {
-        let tag = tagsOmTeZoeken[i];
-        
-        let gevondenElementen = document.getElementsByTagName(tag);
+                // Voeg Profile en Logout knoppen toe
+                let profileLink = document.createElement('a');
+                profileLink.className = 'nav__link';
+                profileLink.href = 'profile.html';
+                profileLink.textContent = 'Profile';
 
-        if (gevondenElementen.length > 0) {
-            let nieuweOptie = document.createElement('option');
-            nieuweOptie.value = tag;
-            nieuweOptie.textContent = tag;
-            elementSelect.appendChild(nieuweOptie); 
-        }
-    }
+                let logoutLink = document.createElement('a');
+                logoutLink.className = 'nav__link';
+                logoutLink.href = '/api/logout';
+                logoutLink.textContent = 'Logout';
 
-    styleSelect.addEventListener('change', function(event) {
-        let gekozenTag = elementSelect.value;
-        let gekozenStijl = event.target.value;
+                nav.appendChild(profileLink);
+                nav.appendChild(logoutLink);
 
-        if (gekozenTag === "" || gekozenStijl === "") {
-            return;
-        }
+                // Voeg Admin link toe als de rol 'admin' is
+                if (currentUser.role === 'admin') {
+                    let adminLink = document.createElement('a');
+                    adminLink.className = 'nav__link';
+                    adminLink.href = 'admin.html';
+                    adminLink.textContent = 'Admin Paneel';
+                    adminLink.style.color = 'red'; 
+                    nav.appendChild(adminLink);
+                }
 
-        let elementenOmAanTePassen = document.getElementsByTagName(gekozenTag);
+                // Plaats de welkomsttekst rechtsboven in de header
+                let welcomeBox = document.createElement('div');
+                welcomeBox.style.position = 'absolute'; 
+                welcomeBox.style.right = '20px'; 
+                
+                let welcomeMsg = document.createElement('span');
+                welcomeMsg.textContent = `Welcome, ${currentUser.firstName} ${currentUser.lastName}!`;
+                welcomeMsg.style.fontWeight = 'bold';
+                welcomeMsg.style.color = '#EFC460'; 
 
-        for (let i = 0; i < elementenOmAanTePassen.length; i++) {
-            let element = elementenOmAanTePassen[i];
+                welcomeBox.appendChild(welcomeMsg);
+                header.appendChild(welcomeBox);
 
-            if (gekozenStijl === 'color-red') {
-                element.style.color = 'red';
-            } else if (gekozenStijl === 'color-blue') {
-                element.style.color = '#00529F';
-            } else if (gekozenStijl === 'size-large') {
-                element.style.fontSize = '24px';
-            } else if (gekozenStijl === 'size-small') {
-                element.style.fontSize = '12px';
+                // Highlight het favoriete team van de ingelogde gebruiker
+                window.userFavoriteTeam = currentUser.favoriteTeam;
+                if (typeof highlightTeam === 'function') {
+                    highlightTeam(window.userFavoriteTeam);
+                }
             }
+        })
+        .catch(error => console.error("Fout bij het checken van login:", error));
+}
+
+// Markeert het favoriete team van de gebruiker met een opvallende kleur
+function highlightTeam(teamName) {
+    if (!teamName) return;
+
+    let elements = document.querySelectorAll('td, span, a');
+    
+    elements.forEach(el => {
+        if (el.textContent.trim() === teamName) {
+            el.style.backgroundColor = '#EFC460'; 
+            el.style.color = '#003366'; 
+            el.style.fontWeight = 'bold';
+            el.style.padding = '2px 5px';
+            el.style.borderRadius = '4px';
         }
     });
 }
 
+// Voorkomt ongewenst klik-gedrag in de footer
 function maakEventPropagationAan() {
-
     let footer = document.getElementById('mainFooter');
     let container = document.getElementById('footerContainer');
-
-    if (!footer || !container) {
-        return;
-    }
+    if (!footer || !container) return;
 
     container.addEventListener('click', function(event) {
-        console.log("Klik op de container! (Kind)");
         event.stopPropagation(); 
     });
+}
 
-    footer.addEventListener('click', function(event) {
-        console.log("Klik op de footer! (Ouder)");
-    });
+// Haalt het actuele klassement op via de API en bouwt de tabel op
+function loadLeaderboard() {
+    const leaderboardBody = document.getElementById('leaderboard-body');
+    
+    // Check of we daadwerkelijk op de pagina met het leaderboard zijn
+    if (leaderboardBody) {
+        fetch('/api/leaderboard')
+            .then(response => response.json()) 
+            .then(data => {
+                leaderboardBody.innerHTML = '';
+
+                // Loop door elk team en maak een HTML-rij aan
+                data.forEach(team => {
+                    const tr = document.createElement('tr');
+                    
+                    tr.innerHTML = `
+                        <td>${team.rank}</td>
+                        <td style="text-align: left; font-weight: bold;">
+                            <a href="team.html?name=${team.team}" style="color: inherit; text-decoration: none;">
+                                ${team.team}
+                            </a>
+                        </td>
+                        <td>${team.played}</td>
+                        <td>${team.won}</td>
+                        <td>${team.drawn}</td>
+                        <td>${team.lost}</td>
+                        <td>${team.gf}</td>
+                        <td>${team.ga}</td>
+                        <td>${team.gd}</td>
+                        <td style="font-weight: bold;">${team.points}</td>
+                    `;
+                    
+                    leaderboardBody.appendChild(tr);
+                });
+                
+                // Roep highlighting nogmaals aan voor het geval de tabel later inlaadde dan de login check
+                if (window.userFavoriteTeam && typeof highlightTeam === 'function') {
+                    highlightTeam(window.userFavoriteTeam);
+                }
+            })
+            .catch(error => console.error("Fout bij ophalen leaderboard:", error));
+    }
 }

@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link rel="stylesheet" href="style.css">
+    <meta charset="UTF-8">
+    <title>Team Profiel</title>
+</head>
+<body>
+    <header class="header">
+        <nav class="nav">
+            <a class="nav__link" href="index.html">Ga Terug naar Home</a>
+        </nav>
+    </header>
+
+    <main class="main">
+        <div class="container card" style="text-align: center; margin-top: 50px;">
+            <h1 id="teamNameTitle" style="color: #00529F; font-size: 3rem;">Laden...</h1>
+            
+            <div id="teamPlayersContainer" style="text-align: left; margin-top: 30px;"></div>
+        </div>
+    </main>
+
+    <script>
+        // Start het script zodra de DOM volledig is geladen
+        document.addEventListener('DOMContentLoaded', function() {
+            
+            // Haal de teamnaam uit de URL parameters (bijv: ?name=Real Madrid)
+            const urlParams = new URLSearchParams(window.location.search);
+            const teamName = urlParams.get('name'); 
+
+            // Controleer of er een teamnaam is meegegeven in de link
+            if (teamName) {
+                // Toon de teamnaam in de titel van de pagina
+                document.getElementById('teamNameTitle').textContent = teamName;
+
+                // Haal via de API tegelijkertijd de spelers en de wedstrijden op
+                Promise.all([
+                    fetch(`/api/team/${teamName}/players`).then(res => res.json()),
+                    fetch(`/api/team/${teamName}/matches`).then(res => res.json())
+                ])
+                .then(([spelers, matches]) => {
+                    // Container element selecteren waar we de HTML in gaan injecteren
+                    const container = document.getElementById('teamPlayersContainer');
+                    container.innerHTML = ''; 
+
+                    //     TEKEN DE SPELERS 
+                    container.innerHTML += '<h2 style="color: #00529F; margin-bottom: 15px;">Selectie</h2>';
+                    
+                    if (spelers.length === 0) {
+                        container.innerHTML += "<p>Er zijn nog geen spelers gevonden voor dit team.</p>";
+                    } else {
+                        // Maak een grid layout op voor de spelerskaarten
+                        let spelersGrid = '<div style="display: flex; gap: 15px; flex-wrap: wrap; margin-bottom: 40px;">';
+                        
+                        // Loop door de spelers array en maak voor elke speler een kaartje
+                        spelers.forEach(speler => {
+                            spelersGrid += `
+                                <div style="border: 1px solid #ccc; padding: 15px; border-radius: 8px; width: 220px; background-color: white;">
+                                    <h3 style="margin-bottom: 10px;">
+                                        <a href="player.html?id=${speler.id}" style="color: #00529F; text-decoration: none;">
+                                            ${speler.firstName} ${speler.lastName}
+                                        </a>
+                                    </h3>
+                                    <p style="color: #666;">Positie: <strong>${speler.role}</strong></p>
+                                    <p style="color: #666;">Rugnummer: <strong>${speler.number}</strong></p>
+                                </div>
+                            `;
+                        });
+                        spelersGrid += '</div>';
+                        container.innerHTML += spelersGrid; 
+                    }
+
+                    //    TEKEN DE WEDSTRIJDEN 
+                    container.innerHTML += '<h2 style="color: #00529F; margin-bottom: 15px;">Wedstrijden</h2>';
+                    
+                    if (matches.length === 0) {
+                        container.innerHTML += "<p>Geen wedstrijden gevonden voor dit team.</p>";
+                    } else {
+                        // Maak de tabel structuur voor de wedstrijden
+                        let matchTable = `
+                            <div class="table-wrapper">
+                                <table class="table" style="width: 100%; border-collapse: collapse;">
+                                    <thead>
+                                        <tr style="background-color: #00529F; color: white; text-align: left;">
+                                            <th style="padding: 10px;">Thuis</th>
+                                            <th style="padding: 10px;">Uitslag</th>
+                                            <th style="padding: 10px;">Uit</th>
+                                            <th style="padding: 10px;">Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                        `;
+                        
+                        // Loop door de wedstrijden array
+                        matches.forEach(match => {
+                            // Toon de score als de status 'played' is, toon anders 'vs'
+                            let scoreDisplay = match.status === 'played' ? `${match.homeScore} - ${match.awayScore}` : 'vs';
+                            
+                            matchTable += `
+                                        <tr style="border-bottom: 1px solid #eee;">
+                                            <td style="padding: 10px;">${match.homeTeam}</td>
+                                            <td style="padding: 10px; font-weight: bold;">${scoreDisplay}</td>
+                                            <td style="padding: 10px;">${match.awayTeam}</td>
+                                            <td style="padding: 10px;">
+                                                <span style="background-color: ${match.status === 'played' ? '#d4edda' : '#fff3cd'}; padding: 3px 8px; border-radius: 12px; font-size: 0.9em;">
+                                                    ${match.status}
+                                                </span>
+                                            </td>
+                                        </tr>
+                            `;
+                        });
+                        
+                        matchTable += `
+                                    </tbody>
+                                </table>
+                            </div>
+                        `;
+                        
+                        container.innerHTML += matchTable; // Voeg de tabel toe aan de pagina
+                    }
+                })
+                .catch(err => console.error("Fout bij ophalen team data:", err));
+            } else {
+                // Foutmelding als er per ongeluk geen team is meegegeven in de URL
+                document.getElementById('teamNameTitle').textContent = "Kies een team op de Homepagina";
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link rel="stylesheet" href="style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>La Liga - Player Profile</title>
+    <link rel="icon" type="image/x-icon" href="favicon.ico">
+</head>
+<body id="top">
+    <header class="header">
+        <a href="index.html" class="header__logo-link"><img class="header__logo" src="favicon.png" alt="Logo"></a>
+        <nav class="nav">
+            <a class="nav__link" href="index.html">Home</a>
+            <a class="nav__link" href="league.html">League Info</a>
+            <a class="nav__link nav__link--active" href="players.html">Players</a>
+            <a class="nav__link" href="football.html">Football</a>
+            <a class="nav__link" href="results.html">Results</a>
+            <a class="nav__link" href="javascript:history.back()">Terug</a>
+        </nav>
+    </header>
+
+    <main class="main">
+        <div class="container card" style="text-align: center; margin-top: 50px; max-width: 600px;">
+            
+            <img id="spelerFoto" src="" alt="Foto van speler" style="width: 200px; border-radius: 10px; display: none; margin: 0 auto;">
+            <h1 id="spelerNaam" style="color: #00529F; margin-top: 20px;">Laden...</h1>
+            <h3 id="spelerPositie" style="color: #666;"></h3>
+            
+            <div style="margin-top: 20px; font-size: 1.2rem;">
+                <p><strong>Rugnummer:</strong> <span id="spelerNummer">-</span></p>
+                <p><strong>Leeftijd:</strong> <span id="spelerAge">-</span></p>
+            </div>
+
+        </div>
+    </main>
+
+    <script>
+        // Start het ophalen van data zodra de pagina is geladen
+        document.addEventListener('DOMContentLoaded', function() {
+
+            // Haal het ID van de speler uit de URL (bijv. player.html?id=5)
+            const urlParams = new URLSearchParams(window.location.search);
+            const playerId = urlParams.get('id'); 
+
+            // Check of er daadwerkelijk een ID in de link staat
+            if (playerId) {
+                // Haal de data van deze specifieke speler op via de API
+                fetch(`/api/player/${playerId}`)
+                    .then(response => response.json())
+                    .then(speler => {
+                        // Foutafhandeling als de speler niet in de database staat
+                        if (speler.error) {
+                            document.getElementById('spelerNaam').textContent = "Speler niet gevonden";
+                            return;
+                        }
+
+                        // Vul de HTML elementen op de pagina met de data uit de database
+                        document.getElementById('spelerNaam').textContent = `${speler.firstName} ${speler.lastName}`;
+                        document.getElementById('spelerPositie').textContent = speler.role;
+                        document.getElementById('spelerNummer').textContent = speler.number;
+                        document.getElementById('spelerAge').textContent = speler.age;
+                        
+                        // Stel de bron van de foto in en maak hem zichtbaar
+                        const fotoImg = document.getElementById('spelerFoto');
+                        fotoImg.src = speler.photo;
+                        fotoImg.style.display = 'block'; 
+                    })
+                    .catch(err => console.error("Fout bij ophalen speler:", err));
+            } else {
+                // Melding als er geen ID aanwezig is in de URL
+                document.getElementById('spelerNaam').textContent = "Geen speler geselecteerd";
+            }
+        });
+    </script>
+    
+    <script src="script.js"></script>
+</body>
+</html>

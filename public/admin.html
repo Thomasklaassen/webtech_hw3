@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <link rel="stylesheet" href="style.css">
+        <meta charset="UTF-8">
+        <title>La Liga - Admin Paneel</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    </head> 
+    <body id="top">
+        <header class="header">
+            <a href="index.html" class="header__logo-link"><img class="header__logo" src="favicon.png" alt="Logo"></a>
+            <nav class="nav">
+                <a class="nav__link" href="index.html">Home</a>
+                <a class="nav__link" href="league.html">League Info</a>
+                <a class="nav__link" href="players.html">Players</a>
+                <a class="nav__link" href="football.html">Football</a>
+                <a class="nav__link" href="results.html">Results</a>
+            </nav>
+        </header>
+
+        <main class="main">
+            <div class="container">
+                <h1 class="page-title" style="color: red;">Admin Dashboard</h1>
+                
+                <section class="card" style="max-width: 600px; margin: 0 auto;">
+                    <h2 class="section-title">Nieuwe Speler Toevoegen</h2>
+                    
+                    <form action="/api/admin/add-player" method="POST">
+                        <div style="margin-bottom: 10px;">
+                            <label>First Name:</label><br>
+                            <input type="text" name="firstName" required style="width: 100%; padding: 5px;">
+                        </div>
+                        <div style="margin-bottom: 10px;">
+                            <label>Last Name:</label><br>
+                            <input type="text" name="lastName" required style="width: 100%; padding: 5px;">
+                        </div>
+                        
+                        <div style="margin-bottom: 10px;">
+                            <label>Team:</label><br>
+                            <select name="team" required style="width: 100%; padding: 5px;">
+                                <option value="Real Madrid">Real Madrid</option>
+                                <option value="FC Barcelona">FC Barcelona</option>
+                                <option value="Atletico Madrid">Atletico Madrid</option>
+                                <option value="Sevilla">Sevilla</option>
+                                <option value="Valencia">Valencia</option>
+                                <option value="Villarreal">Villarreal</option>
+                                <option value="Real Betis">Real Betis</option>
+                                <option value="Real Sociedad">Real Sociedad</option>
+                                <option value="Athletic Bilbao">Athletic Bilbao</option>
+                                <option value="Celta Vigo">Celta Vigo</option>
+                            </select>
+                        </div>
+
+                        <div style="margin-bottom: 10px;">
+                            <label>Role / Position:</label><br>
+                            <select name="role" style="width: 100%; padding: 5px;">
+                                <option value="Goalkeeper">Goalkeeper</option>
+                                <option value="Defender">Defender</option>
+                                <option value="Midfielder">Midfielder</option>
+                                <option value="Forward">Forward</option>
+                            </select>
+                        </div>
+                        <div style="margin-bottom: 10px;">
+                            <label>Shirt Number:</label><br>
+                            <input type="number" name="number" required style="width: 100%; padding: 5px;">
+                        </div>
+                        
+                        <div style="margin-bottom: 10px;">
+                            <label>Age (Leeftijd):</label><br>
+                            <input type="number" name="age" required style="width: 100%; padding: 5px;">
+                        </div>
+                        
+                        <div style="margin-bottom: 15px;">
+                            <label>Photo URL (linkje naar plaatje):</label><br>
+                            <input type="text" name="photo" required style="width: 100%; padding: 5px;">
+                        </div>
+                        
+                        <button type="submit" class="button" style="background-color: red;">Add Player to Database</button>
+                    </form>
+                </section>
+
+            </div>
+        </main>
+        
+        <script src="script.js"></script>
+        
+        <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                fetch('/api/user')
+                    .then(response => response.json())
+                    .then(data => {
+                        // Check of iemand wel écht admin is, anders blocken we het scherm
+                        if (!data.loggedIn || data.user.role !== 'admin') {
+                            document.body.innerHTML = "<h1 style='text-align:center; margin-top: 50px; color: red;'>TOEGANG GEWEIGERD. JE BENT GEEN ADMIN.</h1><p style='text-align:center;'><a href='index.html'>Ga terug naar Home</a></p>";
+                        }
+                    });
+            });
+        </script>
+    </body>
+</html>

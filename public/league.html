@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <link rel="stylesheet" href="style.css">
+        <meta charset="UTF-8">
+        <title>La Liga - League Info</title>
+        <meta name="viewport" content ="width=device-width, initial-scale=1.0">
+        <meta name="description" content="A comprehensive overview of La Liga, the top professional football division of the Spanish football league system.">
+        <link rel="icon" type="image/x-icon" href="favicon.ico">
+    </head> 
+    <body id="top">
+        <header class="header">
+            <a href="index.html" class="header__logo-link"> <img class="header__logo" src="favicon.png" alt="Logo"></a>
+            <nav class="nav">
+                <a class="nav__link" href="index.html">Home</a>
+                <a class="nav__link nav__link--active" href="league.html">League Info</a>
+                <a class="nav__link" href="players.html">Players</a>
+                <a class="nav__link" href="football.html">Football</a>
+                <a class="nav__link" href="results.html">Results</a>
+                <a class="nav__link" href="login.html">Login</a>
+            </nav>
+        </header>
+
+        <main class="main">
+            <div class="container">
+                <h1 class="page-title">About La Liga</h1>
+                
+                <section class="card">
+                    <h2 class="section-title">1929: The Foundation</h2>
+                    <p class="section-subtitle">The Campeonato Nacional de Liga de Primera División was founded in 1929.</p>
+                    <div class="rules">
+                        <div class="rules__content">
+                            <p>Since its inception, La Liga has grown to become one of the most popular professional sports leagues in the world. Originally starting with just 10 teams, it has expanded and evolved, showcasing some of the greatest footballing talent in history. Today, it is recognized globally for its highly technical and attacking style of play.</p>
+                        </div>
+                        <figure class="figure">
+                            <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/1/13/LaLiga.svg/320px-LaLiga.svg.png" alt="La Liga Logo" class="figure__image" style="object-fit: contain; max-height: 200px; padding: 20px;">
+                            <figcaption class="figure__caption">The official emblem of La Liga.</figcaption>
+                        </figure>
+                    </div>
+                </section>
+
+                <section class="rules">
+                    <div class="rules__content card">
+                        <h2 class="section-title">Format & Structure</h2>
+                        <ul class="rules__list">
+                            <li class="rules__list-item">
+                                <strong class="rules__list-title">The Competition</strong>
+                                <p class="rules__list-text">The league consists of 20 teams playing each other twice (once at home and once away) for a total of 38 matches per season.</p>
+                            </li>
+                            <li class="rules__list-item">
+                                <strong class="rules__list-title">Points System</strong>
+                                <p class="rules__list-text">Teams receive three points for a win and one point for a draw. No points are awarded for a loss. Teams are ranked by total points, with the highest-ranked club crowned champion.</p>
+                            </li>
+                            <li class="rules__list-item">
+                                <strong class="rules__list-title">Relegation</strong>
+                                <p class="rules__list-text">The three lowest-placed teams at the end of the season are automatically relegated to the Segunda División, making room for the top teams from the lower tier.</p>
+                            </li>
+                        </ul>
+                    </div>
+                </section>
+
+                <section class="card">
+                    <h2 class="section-title">All-Time Champions</h2>
+                    <p class="section-subtitle">A look at the most successful clubs in the history of the Spanish top flight.</p>
+                    
+                    <div class="table-wrapper">
+                        <table class="table">
+                            <thead>
+                                <tr class="table__header-row">
+                                    <th class="table__header-cell">Club</th>
+                                    <th class="table__header-cell">Total Titles</th>
+                                    <th class="table__header-cell">Most Recent Win</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr class="table__row">
+                                    <td class="table__cell">Real Madrid</td>
+                                    <td class="table__cell">36</td>
+                                    <td class="table__cell">2023/24</td>
+                                </tr>
+                                <tr class="table__row">
+                                    <td class="table__cell">FC Barcelona</td>
+                                    <td class="table__cell">27</td>
+                                    <td class="table__cell">2022/23</td>
+                                </tr>
+                                <tr class="table__row">
+                                    <td class="table__cell">Atlético Madrid</td>
+                                    <td class="table__cell">11</td>
+                                    <td class="table__cell">2020/21</td>
+                                </tr>
+                                <tr class="table__row">
+                                    <td class="table__cell">Athletic Bilbao</td>
+                                    <td class="table__cell">8</td>
+                                    <td class="table__cell">1983/84</td>
+                                </tr>
+                                <tr class="table__row">
+                                    <td class="table__cell">Valencia</td>
+                                    <td class="table__cell">6</td>
+                                    <td class="table__cell">2003/04</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+        </main>
+        
+        <a href="#top" class="back-to-top" aria-label="Go to top"> &#8593; </a>
+        
+        <footer class="footer" id="mainFooter">
+            <div class="footer__container" id="footerContainer">
+                <p class="footer__text">&copy; 2026 All rights reserved to La Liga.</p>
+            </div>
+        </footer>
+        <script src="script.js"></script>
+    </body>
+</html>
