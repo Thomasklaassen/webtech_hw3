@@ -42,6 +42,14 @@ app.get('/api/players', (req, res) => {
     });
 });
 
+// Haal alle teams op voor de overzichtspagina
+app.get('/api/teams', (req, res) => {
+    db.all("SELECT * FROM teams", [], (err, rows) => {
+        if (err) res.status(500).json({ error: err.message });
+        else res.json(rows); 
+    });
+});
+
 // Haal alle spelers van één specifiek team op
 app.get('/api/team/:teamName/players', (req, res) => {
     db.all("SELECT * FROM players WHERE team = ?", [req.params.teamName], (err, rows) => {

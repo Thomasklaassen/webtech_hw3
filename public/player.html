@@ -16,6 +16,7 @@
             <a class="nav__link nav__link--active" href="players.html">Players</a>
             <a class="nav__link" href="football.html">Football</a>
             <a class="nav__link" href="results.html">Results</a>
+            <a class="nav__link" href="teams.html">Teams</a>
             <a class="nav__link" href="javascript:history.back()">Terug</a>
         </nav>
     </header>
@@ -48,15 +49,26 @@
                 // Haal de data van deze specifieke speler op via de API
                 fetch(`/api/player/${playerId}`)
                     .then(response => response.json())
-                    .then(speler => {
+                    .then(ruweSpeler => {
                         // Foutafhandeling als de speler niet in de database staat
-                        if (speler.error) {
+                        if (ruweSpeler.error) {
                             document.getElementById('spelerNaam').textContent = "Speler niet gevonden";
                             return;
                         }
 
-                        // Vul de HTML elementen op de pagina met de data uit de database
-                        document.getElementById('spelerNaam').textContent = `${speler.firstName} ${speler.lastName}`;
+                        const speler = new Player(
+                            ruweSpeler.id, 
+                            ruweSpeler.firstName, 
+                            ruweSpeler.lastName, 
+                            ruweSpeler.team, 
+                            ruweSpeler.role, 
+                            ruweSpeler.number, 
+                            ruweSpeler.age, 
+                            ruweSpeler.photo
+                        );
+
+                        // Vul de HTML elementen op de pagina met de data uit het object
+                        document.getElementById('spelerNaam').textContent = speler.getFullName();
                         document.getElementById('spelerPositie').textContent = speler.role;
                         document.getElementById('spelerNummer').textContent = speler.number;
                         document.getElementById('spelerAge').textContent = speler.age;

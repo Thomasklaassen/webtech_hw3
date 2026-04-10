@@ -1,7 +1,7 @@
 /**
  * Bestandsnaam: script.js
- * Doel: Bevat globale frontend logica, sessie-controle, UI-updates voor ingelogde gebruikers,
- * en het inladen van het La Liga leaderboard.
+ * Doel: Bevat globale frontend logica (ES6 classes), sessie-controle, 
+ * UI-updates voor ingelogde gebruikers, en het leaderboard.
  */
 
 // ES6 Class voor de Gebruiker
@@ -13,6 +13,68 @@ class User {
         this.role = role;
         this.favoriteTeam = favoriteTeam;
     }
+}
+
+// ES6 Class voor een Team
+class Team {
+    constructor(id, name, city, country) {
+        this.id = id;
+        this.name = name;
+        this.city = city;
+        this.country = country;
+    }
+}
+
+// Basis ES6 class voor een Persoon
+class Person {
+    #id; #firstName; #lastName; #born; #age;
+    
+    constructor(id, firstName, lastName, born, age) {
+        this.id = id;
+        this.firstName = firstName;
+        this.lastName = lastName;
+        this.born = born;
+        this.age = age;
+    }
+    
+    get id() { return this.#id; }
+    get firstName() { return this.#firstName; }
+    get lastName() { return this.#lastName; }
+    get born() { return this.#born; }
+    get age() { return this.#age; }
+
+    set id(v) { this.#id = v; }
+    set firstName(v) { if (v !== "") this.#firstName = v; }
+    set lastName(v) { if (v !== "") this.#lastName = v; }
+    set age(v) { if (v !== "") this.#age = v; }
+    set born(v) { this.#born = new Date(v); }
+
+    getFullName() {
+        return `${this.firstName} ${this.lastName}`;
+    }
+}
+
+// Uitgebreide ES6 class voor een Speler
+class Player extends Person {
+    #team; #role; #number; #photo;
+    
+    constructor(id, firstName, lastName, born, age, team, role, number, photo) {
+        super(id, firstName, lastName, born, age); 
+        this.team = team;
+        this.role = role;
+        this.number = number;
+        this.photo = photo;
+    }
+    
+    get team() { return this.#team; }
+    get role() { return this.#role; }
+    get number() { return this.#number; }
+    get photo() { return this.#photo; }
+
+    set team(v) { if (v !== "") this.#team = v; }
+    set role(v) { if (v !== "") this.#role = v; }
+    set photo(v) { if (v !== "") this.#photo = v; }
+    set number(v) { if (v > 0) this.#number = v; }
 }
 
 // Start alle functies zodra de HTML volledig is geladen
@@ -28,23 +90,14 @@ function checkLoginStatus() {
         .then(response => response.json())
         .then(data => {
             if (data.loggedIn) {
-                // Maak een echt User object aan met de ES6 class
-                let currentUser = new User(
-                    data.user.firstName, 
-                    data.user.lastName, 
-                    data.user.email, 
-                    data.user.role, 
-                    data.user.favoriteTeam
-                );
+                let currentUser = new User(data.user.firstName, data.user.lastName, data.user.email, data.user.role, data.user.favoriteTeam);
 
                 let nav = document.querySelector('.nav');
                 let header = document.querySelector('.header');
 
-                // Verwijder de standaard "Login" link
                 let loginLink = document.querySelector('a[href="login.html"]');
                 if (loginLink) loginLink.remove();
 
-                // Voeg Profile en Logout knoppen toe
                 let profileLink = document.createElement('a');
                 profileLink.className = 'nav__link';
                 profileLink.href = 'profile.html';
@@ -58,7 +111,6 @@ function checkLoginStatus() {
                 nav.appendChild(profileLink);
                 nav.appendChild(logoutLink);
 
-                // Voeg Admin link toe als de rol 'admin' is
                 if (currentUser.role === 'admin') {
                     let adminLink = document.createElement('a');
                     adminLink.className = 'nav__link';
@@ -68,7 +120,6 @@ function checkLoginStatus() {
                     nav.appendChild(adminLink);
                 }
 
-                // Plaats de welkomsttekst rechtsboven in de header
                 let welcomeBox = document.createElement('div');
                 welcomeBox.style.position = 'absolute'; 
                 welcomeBox.style.right = '20px'; 
@@ -81,7 +132,6 @@ function checkLoginStatus() {
                 welcomeBox.appendChild(welcomeMsg);
                 header.appendChild(welcomeBox);
 
-                // Highlight het favoriete team van de ingelogde gebruiker
                 window.userFavoriteTeam = currentUser.favoriteTeam;
                 if (typeof highlightTeam === 'function') {
                     highlightTeam(window.userFavoriteTeam);
@@ -123,14 +173,12 @@ function maakEventPropagationAan() {
 function loadLeaderboard() {
     const leaderboardBody = document.getElementById('leaderboard-body');
     
-    // Check of we daadwerkelijk op de pagina met het leaderboard zijn
     if (leaderboardBody) {
         fetch('/api/leaderboard')
             .then(response => response.json()) 
             .then(data => {
                 leaderboardBody.innerHTML = '';
 
-                // Loop door elk team en maak een HTML-rij aan
                 data.forEach(team => {
                     const tr = document.createElement('tr');
                     
@@ -154,7 +202,6 @@ function loadLeaderboard() {
                     leaderboardBody.appendChild(tr);
                 });
                 
-                // Roep highlighting nogmaals aan voor het geval de tabel later inlaadde dan de login check
                 if (window.userFavoriteTeam && typeof highlightTeam === 'function') {
                     highlightTeam(window.userFavoriteTeam);
                 }

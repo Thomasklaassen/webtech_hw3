@@ -1,31 +1,38 @@
 /**
  * Bestandsnaam: results.js
- * Doel: Haalt wedstrijden op en splitst ze in "10 laatste" en "10 aankomende", 
- * inclusief een admin interface om scores direct aan te passen.
+ * Doel: Haalt wedstrijden op en splitst ze in gespeeld/aankomend.
+ * Bevat logica voor 'Load More' (pagination) en een admin interface.
  */
+
+// Globale variabelen om de data en de limieten (10 stuks) op te slaan
+let allPlayedMatches = [];
+let allUpcomingMatches = [];
+let playedLimit = 10;
+let upcomingLimit = 10;
+let isAdminGlobal = false;
 
 document.addEventListener('DOMContentLoaded', function() {
     haalWedstrijdenOp();
 });
 
-// Functie om de wedstrijden via de API op te halen
+// Functie om alle wedstrijden via de API op te halen
 function haalWedstrijdenOp() {
     Promise.all([
         fetch('/api/user').then(res => res.json()),
         fetch(`/api/matches`).then(res => res.json())
     ])
     .then(([userData, matches]) => {
-        const isAdmin = userData.loggedIn && userData.user.role === 'admin';
+        isAdminGlobal = userData.loggedIn && userData.user.role === 'admin';
         
-        // Splits de wedstrijden in twee losse lijsten
-        const playedMatches = matches.filter(m => m.status === 'played').slice(0, 10);
-        const upcomingMatches = matches.filter(m => m.status === 'upcoming').slice(0, 10);
+        // Bewaar alle wedstrijden netjes in de globale variabelen
+        allPlayedMatches = matches.filter(m => m.status === 'played');
+        allUpcomingMatches = matches.filter(m => m.status === 'upcoming');
 
-        // Teken beide tabellen
-        renderTable('playedContainer', playedMatches, isAdmin);
-        renderTable('upcomingContainer', upcomingMatches, isAdmin);
+        // Teken beide tabellen (beginnend bij de eerste 10)
+        tekenGedeelte('playedContainer', allPlayedMatches, playedLimit, 'played');
+        tekenGedeelte('upcomingContainer', allUpcomingMatches, upcomingLimit, 'upcoming');
         
-        // Als je highlight functie bestaat, roep die aan
+        // Zorg dat het favoriete team opvalt
         if (window.userFavoriteTeam && typeof highlightTeam === 'function') {
             highlightTeam(window.userFavoriteTeam);
         }
@@ -33,9 +40,12 @@ function haalWedstrijdenOp() {
     .catch(err => console.error("Fout bij laden wedstrijden:", err));
 }
 
-// Functie om een tabel te genereren voor een specifieke lijst met wedstrijden
-function renderTable(containerId, matchArray, isAdmin) {
+// Functie om een tabel te tekenen met een specifieke limiet (pagination)
+function tekenGedeelte(containerId, matchArray, limit, type) {
     const container = document.getElementById(containerId);
+    
+    // Knip de array af op de huidige limiet
+    const matchesToRender = matchArray.slice(0, limit);
     
     if (matchArray.length === 0) {
         container.innerHTML = "<p>Geen wedstrijden gevonden.</p>";
@@ -51,15 +61,15 @@ function renderTable(containerId, matchArray, isAdmin) {
                     <th style="padding: 10px;">Score</th>
                     <th style="padding: 10px;">Uit</th>
                     <th style="padding: 10px;">Status</th>
-                    ${isAdmin ? '<th style="padding: 10px;">Admin Actie</th>' : ''}
+                    ${isAdminGlobal ? '<th style="padding: 10px;">Admin Actie</th>' : ''}
                 </tr>
             </thead>
             <tbody>
     `;
 
-    // Loop door de wedstrijden en voeg rijen toe
-    matchArray.forEach(match => {
-        if (isAdmin) {
+    // Loop door de afgeknipte lijst met wedstrijden en voeg rijen toe
+    matchesToRender.forEach(match => {
+        if (isAdminGlobal) {
             // Beheerders weergave (met invulvelden)
             tableHTML += `
                 <tr style="border-bottom: 1px solid #ccc;">
@@ -100,5 +110,30 @@ function renderTable(containerId, matchArray, isAdmin) {
     });
 
     tableHTML += `</tbody></table>`;
+
+    if (limit < matchArray.length) {
+        tableHTML += `
+            <div style="text-align: center; margin-top: 20px;">
+                <button onclick="laadMeer('${type}')" class="button">Load More</button>
+            </div>
+        `;
+    }
+
     container.innerHTML = tableHTML;
 }
+
+// Functie die wordt aangeroepen door de "Load More" knop
+window.laadMeer = function(type) {
+    if (type === 'played') {
+        playedLimit += 10; // Verhoog de limiet met 10
+        tekenGedeelte('playedContainer', allPlayedMatches, playedLimit, 'played');
+    } else {
+        upcomingLimit += 10; // Verhoog de limiet met 10
+        tekenGedeelte('upcomingContainer', allUpcomingMatches, upcomingLimit, 'upcoming');
+    }
+    
+    // Voer de highlight functie opnieuw uit voor de nieuw geladen rijen
+    if (window.userFavoriteTeam && typeof highlightTeam === 'function') {
+        highlightTeam(window.userFavoriteTeam);
+    }
+};

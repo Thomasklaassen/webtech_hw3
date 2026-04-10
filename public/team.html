@@ -38,27 +38,29 @@
                     fetch(`/api/team/${teamName}/players`).then(res => res.json()),
                     fetch(`/api/team/${teamName}/matches`).then(res => res.json())
                 ])
-                .then(([spelers, matches]) => {
+                .then(([ruweSpelers, matches]) => {
+                    
+                    // NIEUW: Zet de ruwe JSON array om in een array van échte Player objecten
+                    const spelers = ruweSpelers.map(p => new Player(p.id, p.firstName, p.lastName, p.team, p.role, p.number, p.age, p.photo));
+
                     // Container element selecteren waar we de HTML in gaan injecteren
                     const container = document.getElementById('teamPlayersContainer');
                     container.innerHTML = ''; 
 
-                    //     TEKEN DE SPELERS 
+                    //      TEKEN DE SPELERS 
                     container.innerHTML += '<h2 style="color: #00529F; margin-bottom: 15px;">Selectie</h2>';
                     
                     if (spelers.length === 0) {
                         container.innerHTML += "<p>Er zijn nog geen spelers gevonden voor dit team.</p>";
                     } else {
-                        // Maak een grid layout op voor de spelerskaarten
                         let spelersGrid = '<div style="display: flex; gap: 15px; flex-wrap: wrap; margin-bottom: 40px;">';
                         
-                        // Loop door de spelers array en maak voor elke speler een kaartje
                         spelers.forEach(speler => {
                             spelersGrid += `
                                 <div style="border: 1px solid #ccc; padding: 15px; border-radius: 8px; width: 220px; background-color: white;">
                                     <h3 style="margin-bottom: 10px;">
                                         <a href="player.html?id=${speler.id}" style="color: #00529F; text-decoration: none;">
-                                            ${speler.firstName} ${speler.lastName}
+                                            ${speler.getFullName()}
                                         </a>
                                     </h3>
                                     <p style="color: #666;">Positie: <strong>${speler.role}</strong></p>
@@ -126,5 +128,7 @@
             }
         });
     </script>
+    <script src="script.js"></script> </body>
+</html>
 </body>
 </html>
